@@ -74,9 +74,15 @@ function LoadBanList()
     tes3mp.LogMessage(enumerations.log.INFO, "Reading banlist.json")
     banList = jsonInterface.load("banlist.json")
 
+    if banList == nil then
+        banList = {}
+    end
+
     if banList.playerNames == nil then
         banList.playerNames = {}
-    elseif banList.ipAddresses == nil then
+    end
+
+    if banList.ipAddresses == nil then
         banList.ipAddresses = {}
     end
 
