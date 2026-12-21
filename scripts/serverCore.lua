@@ -300,12 +300,33 @@ function LoadDataFileList(filename)
     if jsonDataFileList == nil then
         tes3mp.LogMessage(enumerations.log.ERROR, "Data file list " .. filename .. " cannot be read!")
         tes3mp.StopServer(2)
+        return dataFileList
+    elseif type(jsonDataFileList) ~= "table" then
+        tes3mp.LogMessage(enumerations.log.ERROR, "Data file list " .. filename .. " has an invalid format:" ..
+            " expected a JSON array, but got a " .. type(jsonDataFileList) .. "!")
+        tes3mp.StopServer(2)
+        return dataFileList
     else
         -- Fix numerical keys to print plugins in the correct order
         tableHelper.fixNumericalKeys(jsonDataFileList, true)
 
         for listIndex, pluginEntry in ipairs(jsonDataFileList) do
+            if type(pluginEntry) ~= "table" then
+                tes3mp.LogMessage(enumerations.log.ERROR, "Data file list " .. filename .. " has an invalid format:" ..
+                    " entry " .. listIndex .. " should be a JSON object, but is a " .. type(pluginEntry) .. "!")
+                tes3mp.StopServer(2)
+                return dataFileList
+            end
+
             for entryIndex, checksumStringArray in pairs(pluginEntry) do
+                if type(checksumStringArray) ~= "table" then
+                    tes3mp.LogMessage(enumerations.log.ERROR, "Data file list " .. filename .. " has an invalid format:" ..
+                        " the checksums of \"" .. tostring(entryIndex) .. "\" should be a JSON array, but are a " ..
+                        type(checksumStringArray) .. "!")
+                    tes3mp.StopServer(2)
+                    return dataFileList
+                end
+
 
                 dataFileList[listIndex] = {}
                 dataFileList[listIndex].name = entryIndex
